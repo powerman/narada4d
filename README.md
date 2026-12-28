@@ -299,10 +299,10 @@ To use non-default ports (e.g. standard+50000), create `mise.local.toml`:
 
 ```toml
 [env]
-NARADA4D_PG_PORT = '55432'
-PGPORT = '{{env.NARADA4D_PG_PORT}}'
-NARADA4D_MYSQL_PORT = '53306'
-NARADA4D_TEST_MYSQL = 'mysql://root:test@127.0.0.1:{{env.NARADA4D_MYSQL_PORT}}/gotest'
+_narada4d_mysql_addr_port = '53306'
+_narada4d_postgres_addr_port = '55432'
+NARADA4D_TEST_MYSQL_URL = 'mysql://root:test@127.0.0.1:{{env._narada4d_mysql_addr_port}}/gotest'
+NARADA4D_TEST_POSTGRES_URL = 'postgres://test:test@127.0.0.1:{{env._narada4d_postgres_addr_port}}/postgres?sslmode=disable'
 ```
 
 Integration tests will create, use and remove temporary databases.

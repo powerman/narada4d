@@ -12,8 +12,8 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	if os.Getenv("NARADA4D_INTEGRATION_TEST") == "" {
-		fmt.Println("$NARADA4D_INTEGRATION_TEST must be set for MySQL integration tests (skipping)")
+	if os.Getenv("NARADA4D_TEST_MYSQL_URL") == "" {
+		fmt.Println("$NARADA4D_TEST_MYSQL_URL must be set for MySQL integration tests (skipping)")
 		return
 	}
 	testinit.Main(m)

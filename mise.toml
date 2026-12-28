@@ -41,16 +41,10 @@ gh = 'latest'
 
 [env]
 PNPM_CONFIG_VIRTUAL_STORE_TYPE = 'project' # Fix https://github.com/jdx/mise/discussions/15328.
-NARADA4D_INTEGRATION_TEST = '1'
-NARADA4D_PG_PORT = '5432'
-PGUSER = 'test'
-PGPASSWORD = 'test'
-PGHOST = 'localhost'
-PGPORT = '{{env.NARADA4D_PG_PORT}}'
-PGDATABASE = 'postgres'
-PGSSLMODE = 'disable'
-NARADA4D_MYSQL_PORT = '3306'
-NARADA4D_TEST_MYSQL = 'mysql://root:test@127.0.0.1:{{env.NARADA4D_MYSQL_PORT}}/gotest'
+_narada4d_mysql_addr_port = '3306'
+_narada4d_postgres_addr_port = '5432'
+NARADA4D_TEST_MYSQL_URL = 'mysql://root:test@127.0.0.1:{{env._narada4d_mysql_addr_port}}/gotest'
+NARADA4D_TEST_POSTGRES_URL = 'postgres://test:test@127.0.0.1:{{env._narada4d_postgres_addr_port}}/postgres?sslmode=disable'
 
 
 [vars]
@@ -224,7 +218,7 @@ go tool cover -html={{vars.cover}} -o {{vars.cover}}.html
 [tasks.'wait:mysql']
 description = 'Wait for MySQL to become available'
 hide = true
-run = 'dockerize -wait "$NARADA4D_TEST_MYSQL" -timeout 60s'
+run = 'dockerize -wait "$NARADA4D_TEST_MYSQL_URL" -timeout 60s'
 
 # Runs a command which changes files, except files with git attribute "vendored"
 # (see .gitattributes): they are restored, so they must have no uncommitted changes.

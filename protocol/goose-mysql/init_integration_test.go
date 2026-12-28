@@ -33,13 +33,9 @@ func setupIntegration() {
 	logger := log.New(os.Stderr, "", log.LstdFlags)
 	var err error
 
-	if os.Getenv("NARADA4D_TEST_MYSQL") == "" {
-		testinit.Fatal("$NARADA4D_TEST_MYSQL must be set for goose-mysql integration tests")
-	}
-
-	loc, err = urlpkg.Parse(os.Getenv("NARADA4D_TEST_MYSQL"))
+	loc, err = urlpkg.Parse(os.Getenv("NARADA4D_TEST_MYSQL_URL"))
 	if err != nil {
-		testinit.Fatal("failed to parse $NARADA4D_TEST_MYSQL as URL: ", err)
+		testinit.Fatal("failed to parse $NARADA4D_TEST_MYSQL_URL as URL: ", err)
 	}
 	loc.Scheme = "goose-mysql"
 
@@ -54,7 +50,7 @@ func setupIntegration() {
 
 	dbCfg, err := mysql.ParseDSN(dsn(loc))
 	if err != nil {
-		testinit.Fatal("failed to parse $NARADA4D_TEST_MYSQL as DSN: ", err)
+		testinit.Fatal("failed to parse $NARADA4D_TEST_MYSQL_URL as DSN: ", err)
 	}
 	dbCfg.Timeout = 3 * testSecond
 

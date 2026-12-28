@@ -2,8 +2,6 @@ package goosepostgres //nolint:testpackage // Integration tests use unexported i
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"log"
 	"net"
 	urlpkg "net/url"
@@ -12,7 +10,6 @@ import (
 	"time"
 
 	proxypkg "github.com/docker/go-connections/proxy"
-	"github.com/lib/pq"
 	"github.com/powerman/check"
 	"github.com/powerman/gotest/testinit"
 	"github.com/powerman/pqx"
@@ -36,18 +33,11 @@ func setupIntegration() {
 	logger := log.New(os.Stderr, "", log.LstdFlags)
 	var err error
 
-	if os.Getenv("PGUSER") == "" {
-		testinit.Fatal("$PGUSER, $PGPASSWORD, $PGHOST, $PGPORT, $PGDATABASE, $PGSSLMODE must be set for PostgreSQL integration tests")
-	}
-
-	loc, err = urlpkg.Parse(fmt.Sprintf("goose-postgres://%s:%s@%s/%s?sslmode=%s",
-		env2path("PGUSER"), env2path("PGPASSWORD"),
-		net.JoinHostPort(os.Getenv("PGHOST"), os.Getenv("PGPORT")),
-		env2path("PGDATABASE")+urlpkg.PathEscape("_"+testDBSuffix),
-		env2query("PGSSLMODE")))
+	loc, err = urlpkg.Parse(os.Getenv("NARADA4D_TEST_POSTGRES_URL"))
 	if err != nil {
-		testinit.Fatal(err)
+		testinit.Fatal("failed to parse $NARADA4D_TEST_POSTGRES_URL as URL: ", err)
 	}
+	loc.Scheme = "goose-postgres"
 
 	ctx, cancel := context.WithTimeout(ctx, 7*testSecond)
 	defer cancel()
@@ -58,25 +48,24 @@ func setupIntegration() {
 	testinit.Teardown(func() { proxy.Close() })
 	loc.Host = proxy.FrontendAddr().String()
 
+	pass, _ := loc.User.Password()
 	dbCfg := pqx.Config{
 		ConnectTimeout: 3 * testSecond,
-		DBName:         os.Getenv("PGDATABASE"),
+		DBName:         strings.TrimPrefix(loc.Path, "/"),
+		User:           loc.User.Username(),
+		Pass:           pass,
 		Host:           "127.0.0.1",
 		Port:           proxy.FrontendAddr().(*net.TCPAddr).Port,
+		SSLMode:        pqx.SSLMode(loc.Query().Get("sslmode")),
 	}
 
 	_, cleanup, err := pqx.EnsureTempDB(logger, testDBSuffix, dbCfg)
 	if err != nil {
-		if _, ok := errors.AsType[*pq.Error](err); ok {
-			logger.Print("set environment variables to allow connection to postgresql:\nhttps://www.postgresql.org/docs/current/libpq-envars.html")
-		}
 		testinit.Fatal(err)
 	}
 	testinit.Teardown(cleanup)
+	loc.Path += "_" + testDBSuffix
 }
-
-func env2path(env string) string  { return urlpkg.PathEscape(os.Getenv(env)) }
-func env2query(env string) string { return urlpkg.QueryEscape(os.Getenv(env)) }
 
 func dropTable(t *check.TB) {
 	t.Helper()
