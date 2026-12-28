@@ -72,7 +72,7 @@ jobs:
           ASSET_DIR: ${{ steps.build.outputs.release_asset_dir }}
         run: |
           sudo chown -R "$(id -u)" "$ASSET_DIR"
-          rm -f "$ASSET_DIR"/*
+          rm -f "${ASSET_DIR:?}"/*
           mv ./*.tar.gz "$ASSET_DIR"/
 
       - name: Install cosign
