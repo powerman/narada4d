@@ -1,6 +1,6 @@
 module github.com/powerman/narada4d
 
-go 1.27.0
+go 1.26.0
 
 toolchain go1.27.3
 
@@ -21,5 +21,5 @@ require (
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/powerman/reflectx v0.2.0 // indirect
+	github.com/powerman/reflectx v0.1.1 // indirect
 )
