@@ -197,7 +197,7 @@ func (s *storage) Unlock() {
 }
 
 func (s *storage) Get() string {
-	v, err := goose.EnsureDBVersion(s.db)
+	v, err := s.goose.EnsureDBVersion(s.db)
 	must.PanicIf(err)
 	if v == 0 {
 		return "none"

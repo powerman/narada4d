@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/powerman/check"
+	"github.com/powerman/goose"
 
 	"github.com/powerman/narada4d/internal"
 )
@@ -164,6 +165,26 @@ func TestGet(tt *testing.T) {
 	v.SharedLock()
 	t.Equal(v.Get(), "none")
 	v.Unlock()
+}
+
+// Application may configure global goose for its own database.
+func TestGet_globalGoose(tt *testing.T) { //nolint:paralleltest // Changes global goose.
+	t := check.Must(tt)
+	loc := newLoc(t)
+
+	t.Cleanup(func() { goose.SetTableName("goose_db_version") })
+	goose.SetTableName("other")
+
+	s, err := newStorage(loc)
+	t.Nil(err)
+	t.Cleanup(func() { t.Nil(s.Close()) })
+	t.Nil(s.init())
+	_, err = s.db.ExecContext(t.Context(), `INSERT INTO goose_db_version (version_id, is_applied) VALUES (42, TRUE)`)
+	t.Nil(err)
+
+	s.SharedLock()
+	t.Cleanup(s.Unlock)
+	t.Equal(s.Get(), "42")
 }
 
 func TestSet(tt *testing.T) {
