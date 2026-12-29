@@ -156,8 +156,14 @@ func (s *storage) SharedLock() {
 		if err == nil {
 			_, err = s.tx.ExecContext(context.Background(), sqlSharedLock)
 		}
-		if errors.As(err, new(*mysql.MySQLError)) { // Retry on network errors.
-			err = backoff.Permanent(err)
+		if err != nil {
+			if s.tx != nil {
+				_ = s.tx.Rollback()
+				s.tx = nil
+			}
+			if errors.As(err, new(*mysql.MySQLError)) { // Retry on network errors.
+				err = backoff.Permanent(err)
+			}
 		}
 		return err
 	}
@@ -173,8 +179,14 @@ func (s *storage) ExclusiveLock() {
 		if err == nil {
 			_, err = s.tx.ExecContext(context.Background(), sqlExclusiveLock)
 		}
-		if errors.As(err, new(*mysql.MySQLError)) { // Retry on network errors.
-			err = backoff.Permanent(err)
+		if err != nil {
+			if s.tx != nil {
+				_ = s.tx.Rollback()
+				s.tx = nil
+			}
+			if errors.As(err, new(*mysql.MySQLError)) { // Retry on network errors.
+				err = backoff.Permanent(err)
+			}
 		}
 		return err
 	}

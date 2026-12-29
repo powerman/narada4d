@@ -146,9 +146,10 @@ func TestNotInitialized(tt *testing.T) {
 
 	s, err := newStorage(loc)
 	t.Nil(err)
-	t.Cleanup(func() { s.Close() })
+	t.Cleanup(func() { t.Nil(s.Close()) })
 
 	t.PanicMatch(func() { s.SharedLock() }, `does not exist`)
+	t.PanicMatch(func() { s.ExclusiveLock() }, `does not exist`)
 }
 
 func TestGet(tt *testing.T) {
