@@ -18,6 +18,7 @@ func TestInitialize(tt *testing.T) {
 	loc := newLoc(t)
 
 	t.Nil(initialize(loc))
+	t.Equal(loc.Scheme, "goose-postgres", "loc must not be changed")
 }
 
 func TestInitialized(tt *testing.T) {

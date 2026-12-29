@@ -71,8 +71,9 @@ func newInitializedStorage(loc *urlpkg.URL) (schemaver.Manage, error) {
 }
 
 func newStorage(loc *urlpkg.URL) (*storage, error) {
-	loc.Scheme = "postgres"
-	db, err := sql.Open("pqx", loc.String())
+	url := *loc
+	url.Scheme = "postgres"
+	db, err := sql.Open("pqx", url.String())
 	if err != nil {
 		return nil, err
 	}
