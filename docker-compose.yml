@@ -1,29 +1,43 @@
+configs:
+  mysql-grant:
+    # MYSQL_USER has access only to MYSQL_DATABASE, but tests create own databases.
+    content: |
+      GRANT ALL ON `${_narada4d_mysql_db_name:?}%`.* TO '${_narada4d_mysql_auth_login:?}'@'%';
+
 services:
   mysql:
     image: mysql:8
     environment:
-      MYSQL_ROOT_PASSWORD: test
-      MYSQL_DATABASE: gotest
+      MYSQL_ROOT_PASSWORD: "${_narada4d_mysql_auth_pass:?}"
+      MYSQL_USER: "${_narada4d_mysql_auth_login:?}"
+      MYSQL_PASSWORD: "${_narada4d_mysql_auth_pass:?}"
+      MYSQL_DATABASE: "${_narada4d_mysql_db_name:?}"
     ports:
-      - "${_narada4d_mysql_addr_port:?}:3306"
+      - "127.0.0.1:${_narada4d_mysql_addr_port:?}:3306"
+    configs:
+      - source: mysql-grant
+        target: /docker-entrypoint-initdb.d/grant.sql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      start_period: 30s
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      start_period: 60s
+      start_interval: 1s
+      interval: 60s
 
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: test
-      POSTGRES_PASSWORD: test
-      POSTGRES_DB: postgres
+      POSTGRES_USER: "${_narada4d_postgres_auth_login:?}"
+      POSTGRES_PASSWORD: "${_narada4d_postgres_auth_pass:?}"
+      POSTGRES_DB: "${_narada4d_postgres_db_name:?}"
     ports:
-      - "${_narada4d_postgres_addr_port:?}:5432"
+      - "127.0.0.1:${_narada4d_postgres_addr_port:?}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U test"]
-      start_period: 15s
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      test:
+        - "CMD"
+        - "pg_isready"
+        - "--host=127.0.0.1"
+        - "--username=${_narada4d_postgres_auth_login:?}"
+        - "--dbname=${_narada4d_postgres_db_name:?}"
+      start_period: 60s
+      start_interval: 1s
+      interval: 60s

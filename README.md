@@ -278,31 +278,29 @@ by signal.
 
 # Test
 
-Integration tests are part of the regular test suite and require access to
-MySQL and PostgreSQL with enough permissions for CREATE DATABASE with
-database name prefix matching provided database name.
+Integration tests are skipped unless these variables are set:
 
-Start required databases:
+- `NARADA4D_TEST_MYSQL_URL` is the URL of a MySQL server
+  whose user is allowed to create and drop databases
+  with names starting with the database name from this URL.
+- `NARADA4D_TEST_POSTGRES_URL` is the URL of a PostgreSQL server
+  whose user is allowed to create databases.
 
-```bash
-docker compose up -d
-```
+Each of them enables only the tests which use its server.
 
-Connection settings are configured via environment variables (default values
-are defined in `mise.toml` under `[env]`). Run tests using mise to load them:
-
-```bash
-mise run test
-```
-
-To use non-default ports (e.g. standard+50000), create `mise.local.toml`:
+To run them with MySQL and PostgreSQL from `docker-compose.yml`,
+create `mise.local.toml` with any free ports:
 
 ```toml
 [env]
-_narada4d_mysql_addr_port = '53306'
-_narada4d_postgres_addr_port = '55432'
-NARADA4D_TEST_MYSQL_URL = 'mysql://root:test@127.0.0.1:{{env._narada4d_mysql_addr_port}}/gotest'
-NARADA4D_TEST_POSTGRES_URL = 'postgres://test:test@127.0.0.1:{{env._narada4d_postgres_addr_port}}/postgres?sslmode=disable'
+_narada4d_mysql_addr_port = '13306'
+_narada4d_postgres_addr_port = '15432'
+NARADA4D_TEST_MYSQL_URL = 'mysql://{{env._narada4d_mysql_auth_login}}:{{env._narada4d_mysql_auth_pass}}@127.0.0.1:{{env._narada4d_mysql_addr_port}}/{{env._narada4d_mysql_db_name}}'
+NARADA4D_TEST_POSTGRES_URL = 'postgres://{{env._narada4d_postgres_auth_login}}:{{env._narada4d_postgres_auth_pass}}@127.0.0.1:{{env._narada4d_postgres_addr_port}}/{{env._narada4d_postgres_db_name}}?sslmode=disable'
 ```
 
-Integration tests will create, use and remove temporary databases.
+and start the servers:
+
+```bash
+mise x -- docker compose up -d
+```

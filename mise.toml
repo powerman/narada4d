@@ -10,8 +10,6 @@ npm.package_manager = 'pnpm' # Avoid .mise/locks/** sidecars required by default
 node = 'lts'
 pnpm = 'latest'
 go = 'latest'
-# Utility to simplify running applications in docker containers.
-"github:powerman/dockerize" = "latest"
 
 #--- Format
 # Opinionated Code Formatter.
@@ -31,6 +29,8 @@ golangci-lint = '2.15'
 #--- Test
 # 'go test' runner with output optimized for humans.
 gotestsum = 'latest'
+# Utility to simplify running applications in docker containers.
+'github:powerman/dockerize' = 'latest'
 
 #--- Release
 # A highly customizable Changelog Generator that follows Conventional Commit specifications.
@@ -41,10 +41,12 @@ gh = 'latest'
 
 [env]
 PNPM_CONFIG_VIRTUAL_STORE_TYPE = 'project' # Fix https://github.com/jdx/mise/discussions/15328.
-_narada4d_mysql_addr_port = '3306'
-_narada4d_postgres_addr_port = '5432'
-NARADA4D_TEST_MYSQL_URL = 'mysql://root:test@127.0.0.1:{{env._narada4d_mysql_addr_port}}/gotest'
-NARADA4D_TEST_POSTGRES_URL = 'postgres://test:test@127.0.0.1:{{env._narada4d_postgres_addr_port}}/postgres?sslmode=disable'
+_narada4d_mysql_auth_login = { default = 'test' }
+_narada4d_mysql_auth_pass = { default = 'test' }
+_narada4d_mysql_db_name = { default = 'gotest' }
+_narada4d_postgres_auth_login = { default = 'test' }
+_narada4d_postgres_auth_pass = { default = 'test' }
+_narada4d_postgres_db_name = { default = 'gotest' }
 
 
 [vars]
@@ -184,7 +186,7 @@ run = 'GOOS=windows go test -c -o /dev/null ./...'
 
 [tasks.'test:go']
 description = 'Run Go tests for a whole project'
-depends = ['wait:mysql']
+depends = ['wait:mysql', 'wait:postgres']
 run = 'gotestsum -- -race -timeout=60s ./...'
 
 [tasks.'cover:go:total']
@@ -204,10 +206,12 @@ run = 'git rev-parse --verify "${usage_commit}" >> .cliffignore'
 
 [tasks.'cover:go:generate']
 hide = true
-depends = 'cachedir'
+depends = ['cachedir', 'wait:mysql', 'wait:postgres']
 sources = ['**/*.go']
 outputs = ['{{vars.cover}}']
 run = '''
+: "${NARADA4D_TEST_MYSQL_URL:?must be set, because coverage needs integration tests}"
+: "${NARADA4D_TEST_POSTGRES_URL:?must be set, because coverage needs integration tests}"
 gotestsum -- \
     -coverpkg="$(go list ./... | paste -s -d,)" \
     -coverprofile {{vars.cover}} \
@@ -216,9 +220,18 @@ go tool cover -html={{vars.cover}} -o {{vars.cover}}.html
 '''
 
 [tasks.'wait:mysql']
-description = 'Wait for MySQL to become available'
+description = 'Wait for MySQL if integration tests are enabled'
 hide = true
-run = 'dockerize -wait "$NARADA4D_TEST_MYSQL_URL" -timeout 60s'
+quiet = true
+run = 'dockerize -wait-list "$NARADA4D_TEST_MYSQL_URL" -timeout 60s'
+run_windows = 'dockerize -wait-list "{{env.NARADA4D_TEST_MYSQL_URL | default(value="")}}" -timeout 60s'
+
+[tasks.'wait:postgres']
+description = 'Wait for PostgreSQL if integration tests are enabled'
+hide = true
+quiet = true
+run = 'dockerize -wait-list "$NARADA4D_TEST_POSTGRES_URL" -timeout 60s'
+run_windows = 'dockerize -wait-list "{{env.NARADA4D_TEST_POSTGRES_URL | default(value="")}}" -timeout 60s'
 
 # Runs a command which changes files, except files with git attribute "vendored"
 # (see .gitattributes): they are restored, so they must have no uncommitted changes.

@@ -15,6 +15,14 @@ concurrency:
 permissions:
   contents: write # To update gh-badges branch.
 
+env:
+  _narada4d_mysql_auth_login: root
+  _narada4d_mysql_auth_pass: test
+  _narada4d_mysql_db_name: gotest
+  _narada4d_postgres_auth_login: test
+  _narada4d_postgres_auth_pass: test
+  _narada4d_postgres_db_name: gotest
+
 jobs:
   main:
     runs-on: ubuntu-latest
@@ -24,31 +32,19 @@ jobs:
       mysql:
         image: mysql:8
         env:
-          MYSQL_ROOT_PASSWORD: test
-          MYSQL_DATABASE: gotest
+          MYSQL_ROOT_PASSWORD: ${{ env._narada4d_mysql_auth_pass }}
+          MYSQL_DATABASE: ${{ env._narada4d_mysql_db_name }}
         ports:
           - 3306:3306
-        options: >-
-          --health-cmd "mysqladmin ping -h localhost"
-          --health-interval 10s
-          --health-start-period 30s
-          --health-timeout 5s
-          --health-retries 5
 
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test
-          POSTGRES_DB: postgres
+          POSTGRES_USER: ${{ env._narada4d_postgres_auth_login }}
+          POSTGRES_PASSWORD: ${{ env._narada4d_postgres_auth_pass }}
+          POSTGRES_DB: ${{ env._narada4d_postgres_db_name }}
         ports:
           - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U test"
-          --health-interval 10s
-          --health-start-period 15s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
       - uses: actions/checkout@v7
@@ -57,6 +53,9 @@ jobs:
       - run: git reset --hard # Work around https://github.com/jdx/mise/discussions/8270.
 
       - uses: powerman/.github/.github/actions/cache-go-and-tools@main
+
+      - run: echo "NARADA4D_TEST_MYSQL_URL=mysql://$_narada4d_mysql_auth_login:$_narada4d_mysql_auth_pass@127.0.0.1:3306/$_narada4d_mysql_db_name" >> "$GITHUB_ENV"
+      - run: echo "NARADA4D_TEST_POSTGRES_URL=postgres://$_narada4d_postgres_auth_login:$_narada4d_postgres_auth_pass@127.0.0.1:5432/$_narada4d_postgres_db_name?sslmode=disable" >> "$GITHUB_ENV"
 
       - run: mise run ci
 

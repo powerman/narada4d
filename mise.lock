@@ -137,51 +137,51 @@ url = "https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.
 url_api = "https://api.github.com/repos/orhun/git-cliff/releases/assets/573487227"
 
 [[tools."github:powerman/dockerize"]]
-version = "0.25.4"
+version = "0.26.0"
 backend = "github:powerman/dockerize"
 specifiers = ["latest"]
 
 [tools."github:powerman/dockerize"."platforms.linux-arm64"]
-checksum = "sha256:f93cb67aad324ba675388795fd6d7a3eb4123f76ff271564d471fc103079cae9"
-checksum_source = "mise-versions"
-url = "https://github.com/powerman/dockerize/releases/download/v0.25.4/dockerize-v0.25.4-linux-arm64"
-url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/631785900"
+checksum = "sha256:a5fc685a13900de019d3f0611a164d7a4cd6c56b270317caa1993774316c93b8"
+url = "https://github.com/powerman/dockerize/releases/download/v0.26.0/dockerize-v0.26.0-linux-arm64"
+url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/955940755"
+provenance = "github-attestations"
 
 [tools."github:powerman/dockerize"."platforms.linux-arm64-musl"]
-checksum = "sha256:f93cb67aad324ba675388795fd6d7a3eb4123f76ff271564d471fc103079cae9"
-checksum_source = "mise-versions"
-url = "https://github.com/powerman/dockerize/releases/download/v0.25.4/dockerize-v0.25.4-linux-arm64"
-url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/631785900"
+checksum = "sha256:a5fc685a13900de019d3f0611a164d7a4cd6c56b270317caa1993774316c93b8"
+url = "https://github.com/powerman/dockerize/releases/download/v0.26.0/dockerize-v0.26.0-linux-arm64"
+url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/955940755"
+provenance = "github-attestations"
 
 [tools."github:powerman/dockerize"."platforms.linux-x64"]
-checksum = "sha256:868fab9fdcaa7e9532e9cfc3bdf1eb97cf2f0c9cbae4474b5c86e866118637f2"
-checksum_source = "mise-versions"
-url = "https://github.com/powerman/dockerize/releases/download/v0.25.4/dockerize-v0.25.4-linux-amd64"
-url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/631785776"
+checksum = "sha256:5483ab88982dd71ff78bdb1f6649b955f4db481bfd988f0ad5421464f56996ca"
+url = "https://github.com/powerman/dockerize/releases/download/v0.26.0/dockerize-v0.26.0-linux-amd64"
+url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/955940845"
+provenance = "github-attestations"
 
 [tools."github:powerman/dockerize"."platforms.linux-x64-musl"]
-checksum = "sha256:868fab9fdcaa7e9532e9cfc3bdf1eb97cf2f0c9cbae4474b5c86e866118637f2"
-checksum_source = "mise-versions"
-url = "https://github.com/powerman/dockerize/releases/download/v0.25.4/dockerize-v0.25.4-linux-amd64"
-url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/631785776"
+checksum = "sha256:5483ab88982dd71ff78bdb1f6649b955f4db481bfd988f0ad5421464f56996ca"
+url = "https://github.com/powerman/dockerize/releases/download/v0.26.0/dockerize-v0.26.0-linux-amd64"
+url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/955940845"
+provenance = "github-attestations"
 
 [tools."github:powerman/dockerize"."platforms.macos-arm64"]
-checksum = "sha256:e1f6bfb27a58a9fa9c84f4df018009a9efb66b61a0ef982b015d1fe645107d05"
-checksum_source = "mise-versions"
-url = "https://github.com/powerman/dockerize/releases/download/v0.25.4/dockerize-v0.25.4-darwin-arm64"
-url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/631785987"
+checksum = "sha256:fa538a934d63a7afdce6c4be625982b1e5e1b0647e5c4fde294db7224214369e"
+url = "https://github.com/powerman/dockerize/releases/download/v0.26.0/dockerize-v0.26.0-darwin-arm64"
+url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/955941368"
+provenance = "github-attestations"
 
 [tools."github:powerman/dockerize"."platforms.macos-x64"]
-checksum = "sha256:9cdf36c3b3448123335073d6a91906da90e1b7fe4c07d0713f427ee047c9ad3e"
-checksum_source = "mise-versions"
-url = "https://github.com/powerman/dockerize/releases/download/v0.25.4/dockerize-v0.25.4-darwin-amd64"
-url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/631785664"
+checksum = "sha256:e3245aa3b7f0640f646e2df951e1d48641ff74878ec86bfa550110a36686811e"
+url = "https://github.com/powerman/dockerize/releases/download/v0.26.0/dockerize-v0.26.0-darwin-amd64"
+url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/955940384"
+provenance = "github-attestations"
 
 [tools."github:powerman/dockerize"."platforms.windows-x64"]
-checksum = "sha256:7be7e33745994f07c60869966142f3cc35f014e0fc0bcc62b9457ba7794c1669"
-checksum_source = "mise-versions"
-url = "https://github.com/powerman/dockerize/releases/download/v0.25.4/dockerize-v0.25.4-windows-amd64.exe"
-url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/631785859"
+checksum = "sha256:64560c989fdf10906fed188f0a5c8f9ce8ce272eb867b45e13ce9e2594c0315f"
+url = "https://github.com/powerman/dockerize/releases/download/v0.26.0/dockerize-v0.26.0-windows-amd64.exe"
+url_api = "https://api.github.com/repos/powerman/dockerize/releases/assets/955940637"
+provenance = "github-attestations"
 
 [[tools.go]]
 version = "1.27.3"

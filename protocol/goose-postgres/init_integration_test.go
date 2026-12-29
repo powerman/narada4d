@@ -2,84 +2,61 @@ package goosepostgres //nolint:testpackage // Integration tests use unexported i
 
 import (
 	"context"
-	"log"
-	"net"
 	urlpkg "net/url"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
-	proxypkg "github.com/docker/go-connections/proxy"
 	"github.com/powerman/check"
-	"github.com/powerman/gotest/testinit"
 	"github.com/powerman/pqx"
-
-	"github.com/powerman/narada4d/internal"
 )
 
-const (
-	testDBSuffix = "github.com/powerman/narada4d/protocol/goose_postgres"
-	sqlDropTable = "DROP TABLE goose_db_version"
-)
+const envURL = "NARADA4D_TEST_POSTGRES_URL"
 
-var (
-	loc   *urlpkg.URL
-	proxy *proxypkg.TCPProxy
-)
-
-func init() { testinit.Setup(2, setupIntegration) }
-
-func setupIntegration() {
-	logger := log.New(os.Stderr, "", log.LstdFlags)
-	var err error
-
-	loc, err = urlpkg.Parse(os.Getenv("NARADA4D_TEST_POSTGRES_URL"))
-	if err != nil {
-		testinit.Fatal("failed to parse $NARADA4D_TEST_POSTGRES_URL as URL: ", err)
-	}
-	loc.Scheme = "goose-postgres"
-
-	ctx, cancel := context.WithTimeout(ctx, 7*testSecond)
-	defer cancel()
-	proxy, err = internal.NewTCPProxy(ctx, "127.0.0.1:0", loc.Host)
-	if err != nil {
-		testinit.Fatal("failed to NewTCPProxy: ", err)
-	}
-	testinit.Teardown(func() { proxy.Close() })
-	loc.Host = proxy.FrontendAddr().String()
-
-	pass, _ := loc.User.Password()
-	dbCfg := pqx.Config{
-		ConnectTimeout: 3 * testSecond,
-		DBName:         strings.TrimPrefix(loc.Path, "/"),
-		User:           loc.User.Username(),
-		Pass:           pass,
-		Host:           "127.0.0.1",
-		Port:           proxy.FrontendAddr().(*net.TCPAddr).Port,
-		SSLMode:        pqx.SSLMode(loc.Query().Get("sslmode")),
-	}
-
-	_, cleanup, err := pqx.EnsureTempDB(logger, testDBSuffix, dbCfg)
-	if err != nil {
-		testinit.Fatal(err)
-	}
-	testinit.Teardown(cleanup)
-	loc.Path += "_" + testDBSuffix
-}
-
-func dropTable(t *check.TB) {
+// newLoc returns location of a new temporary database.
+// It skips the test if integration tests with PostgreSQL are not enabled.
+func newLoc(t *check.TB) *urlpkg.URL {
 	t.Helper()
-	s, err := newStorage(loc)
+
+	url := os.Getenv(envURL)
+	if url == "" {
+		t.Skip("set " + envURL + " to run this test, e.g. postgres://test:test@127.0.0.1:15432/gotest?sslmode=disable")
+	}
+	cfg, err := pqx.ParseURL(url)
+	t.Nil(err, "bad "+envURL)
+	cfg, cleanup, err := pqx.EnsureTempDB(t.Context(), t.Name(), cfg)
+	t.Nil(err, "check "+envURL)
+	t.Cleanup(func() { t.Nil(cleanup()) })
+
+	loc, err := urlpkg.Parse(cfg.FormatURL())
 	t.Nil(err)
-	_, err = s.db.ExecContext(ctx, sqlDropTable)
-	t.Nil(err)
-	t.Nil(s.Close())
+	loc.Scheme = "goose-postgres"
+	return loc
 }
 
-func testLock(name string, loc *urlpkg.URL, unlockc chan struct{}, statusc chan string) {
+// goTestLock runs testLock in background.
+// The temporary database is not removed until testLock returns.
+func goTestLock(t *check.TB, name string, loc *urlpkg.URL, unlockc chan struct{}, statusc chan string) {
+	t.Helper()
+
+	var wg sync.WaitGroup
+	t.Cleanup(wg.Wait)
+	wg.Go(func() { testLock(t.Context(), name, loc, unlockc, statusc) })
+}
+
+func testLock(ctx context.Context, name string, loc *urlpkg.URL, unlockc chan struct{}, statusc chan string) {
 	v, err := newStorage(loc)
 	if err != nil {
 		panic(err)
+	}
+
+	// If the test has failed then nobody reads statusc and writes to unlockc.
+	sendStatus := func(status string) {
+		select {
+		case statusc <- status:
+		case <-ctx.Done():
+		}
 	}
 
 	cancel := make(chan struct{}, 1)
@@ -87,7 +64,7 @@ func testLock(name string, loc *urlpkg.URL, unlockc chan struct{}, statusc chan 
 		select {
 		case <-cancel:
 		case <-time.After(testSecond / 10):
-			statusc <- "block " + name
+			sendStatus("block " + name)
 		}
 	}()
 
@@ -100,9 +77,12 @@ func testLock(name string, loc *urlpkg.URL, unlockc chan struct{}, statusc chan 
 		panic("name must begins with EX or SH")
 	}
 	cancel <- struct{}{}
-	statusc <- "acquired " + name
+	sendStatus("acquired " + name)
 
-	<-unlockc
+	select {
+	case <-unlockc:
+	case <-ctx.Done():
+	}
 	v.Unlock()
 	_ = v.Close()
 }
