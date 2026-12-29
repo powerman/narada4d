@@ -34,7 +34,6 @@ func newLoc(t *check.TB) *urlpkg.URL {
 	loc.Scheme = "goose-mysql"
 	loc.Host = cfg.Addr
 	loc.Path = "/" + cfg.DBName
-	loc.RawPath = "/" + urlpkg.PathEscape(cfg.DBName) // The driver needs an escaped "/" in DBName.
 	return loc
 }
 

@@ -7,12 +7,12 @@ import (
 	"errors"
 	urlpkg "net/url"
 	"strconv"
-	"strings"
 
 	"github.com/cenkalti/backoff/v4"
 	"github.com/go-sql-driver/mysql"
 	"github.com/powerman/goose"
 	"github.com/powerman/must"
+	"github.com/powerman/mysqlx"
 
 	"github.com/powerman/narada4d/internal"
 	"github.com/powerman/narada4d/schemaver"
@@ -78,21 +78,31 @@ func newInitializedStorage(loc *urlpkg.URL) (schemaver.Manage, error) {
 	return s, nil
 }
 
-func dsn(loc *urlpkg.URL) string {
-	dsn := &urlpkg.URL{}
-	*dsn = *loc
-	dsn.Host = "tcp(" + dsn.Host + ")"
-	q := dsn.Query()
-	q.Set("lock_wait_timeout", "31536000")
-	dsn.RawQuery = q.Encode()
-	return strings.TrimPrefix(dsn.String(), "goose-mysql://")
-}
-
-func newStorage(loc *urlpkg.URL) (*storage, error) {
-	db, err := sql.Open("mysql", dsn(loc))
+func newConfig(loc *urlpkg.URL) (*mysql.Config, error) {
+	url := *loc
+	url.Scheme = "mysql"
+	cfg, err := mysqlx.ParseURL(url.String())
 	if err != nil {
 		return nil, err
 	}
+	if cfg.Params == nil {
+		cfg.Params = make(map[string]string)
+	}
+	cfg.Params["lock_wait_timeout"] = "31536000"
+	return cfg, nil
+}
+
+func newStorage(loc *urlpkg.URL) (*storage, error) {
+	cfg, err := newConfig(loc)
+	if err != nil {
+		return nil, err
+	}
+	// Do not use cfg.FormatDSN: it does not escape ":" in the user name.
+	connector, err := mysql.NewConnector(cfg)
+	if err != nil {
+		return nil, err
+	}
+	db := sql.OpenDB(connector)
 	err = db.PingContext(context.Background())
 	if err != nil {
 		_ = db.Close()
