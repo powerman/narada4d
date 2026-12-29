@@ -5,6 +5,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-29
+
+### 🔔 Changed
+
+- Require Go 1.26 by @powerman in [1812394]
+- Order tasks in mise.toml like the template by @powerman in [281bd34]
+
+### 🐛 Fixed
+
+- **(goose-mysql)** Decode user and password from URL by @powerman in [01d7c00]
+- **(goose-mysql,goose-postgres)** Do not depend on global goose by @powerman in [6fc06de]
+- **(goose-postgres)** Do not change URL of caller by @powerman in [df4d80f]
+- **(mysql,goose-mysql)** Roll back transaction after failed lock by @powerman in [d42cc2c]
+- Build with Go 1.27.3 by @powerman in [64a03af]
+
+### 📚 Documentation
+
+- Move instructions for integration tests to TESTING.md by @powerman in [27cfa02]
+
+### 📦️ Dependencies
+
+- **(deps)** Upgrade go and golangci-lint by @powerman in [35cb817]
+- **(deps)** Upgrade go modules by @powerman in [c5a7873]
+- **(deps)** Upgrade go and golangci-lint by @powerman in [aee79bd]
+- **(deps)** Mise up by @powerman in [8d3fe9f]
+- **(deps)** Downgrade go directive to 1.26 and reflectx to v0.1.1 by @powerman in [f707ce6]
+
+[1.9.0]: https://github.com/powerman/narada4d/compare/v1.8.5..v1.9.0
+[35cb817]: https://github.com/powerman/narada4d/commit/35cb817ebe95923c49334f1f9ed3b1b0035eab48
+[c5a7873]: https://github.com/powerman/narada4d/commit/c5a7873a73f64a8a50394bbbcd785f42fac27fcc
+[aee79bd]: https://github.com/powerman/narada4d/commit/aee79bd723dd4e1c3772b683499ff583f824c0ab
+[64a03af]: https://github.com/powerman/narada4d/commit/64a03af8fcf65ef1705170a1014b4e42f4d61673
+[1812394]: https://github.com/powerman/narada4d/commit/181239459882a07ce384452cafdeff04e158c5f7
+[8d3fe9f]: https://github.com/powerman/narada4d/commit/8d3fe9faa4548bc398d5b949359302ff61dfd7f7
+[281bd34]: https://github.com/powerman/narada4d/commit/281bd3407328b29c78d343f890997765d2692d75
+[27cfa02]: https://github.com/powerman/narada4d/commit/27cfa02faa3f8e338a260a65685ec1c0065b860b
+[01d7c00]: https://github.com/powerman/narada4d/commit/01d7c004ad8f12850c52671ce58571357e4ba9b1
+[d42cc2c]: https://github.com/powerman/narada4d/commit/d42cc2cbd31f194b5861fb9f7da5da9f91dbbeef
+[6fc06de]: https://github.com/powerman/narada4d/commit/6fc06de57b95518d819825e9a506a39a5b29cdc4
+[df4d80f]: https://github.com/powerman/narada4d/commit/df4d80ff1c835da992781ec74c70a92cb20624a2
+[f707ce6]: https://github.com/powerman/narada4d/commit/f707ce62de4868587c2f4c53c15797f975390b47
+
 ## [1.8.5] - 2026-07-12
 
 [1.8.5]: https://github.com/powerman/narada4d/compare/v1.8.4..v1.8.5
